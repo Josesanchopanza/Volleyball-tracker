@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Volleyball Stats Tracker – Nido de Aguilas GA</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Arial, sans-serif; background: #f5f6f8; color: #1a1a1a; }
+.container { max-width: 960px; margin: 0 auto; padding: 20px 16px 40px; }
+.header { background: #1a4731; color: #fff; padding: 20px 24px 16px; border-radius: 12px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.header h1 { font-size: 20px; font-weight: 600; letter-spacing: 0.3px; }
+.header p { font-size: 13px; opacity: 0.78; margin-top: 3px; }
+.badge { background: #e8f5ee; color: #1a4731; font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 20px; }
+.tabs { display: flex; gap: 3px; margin-bottom: 18px; background: #e8eaed; border-radius: 10px; padding: 5px; flex-wrap: wrap; }
+.tab { flex: 1; min-width: 80px; padding: 9px 6px; font-size: 13px; text-align: center; border-radius: 7px; cursor: pointer; border: none; background: transparent; color: #555; font-family: inherit; transition: all 0.15s; }
+.tab.active { background: #fff; color: #1a1a1a; font-weight: 600; box-shadow: 0 1px 4px rgba(0,0,0,0.10); }
+.panel { display: none; }
+.panel.active { display: block; }
+.card { background: #fff; border: 1px solid #e2e5e9; border-radius: 12px; padding: 16px 18px; margin-bottom: 14px; }
+.card-title { font-size: 13px; font-weight: 600; color: #555; margin-bottom: 12px; border-bottom: 1px solid #eee; padding-bottom: 8px; letter-spacing: 0.3px; text-transform: uppercase; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.form-row.three { grid-template-columns: 1fr 1fr 1fr; }
+.form-group { display: flex; flex-direction: column; gap: 4px; }
+.form-group label { font-size: 12px; color: #666; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+.form-group input, .form-group select, input[type=text], input[type=number], input[type=date], select { font-size: 14px; font-family: inherit; padding: 8px 10px; border: 1px solid #d0d4da; border-radius: 7px; background: #fff; color: #1a1a1a; transition: border 0.15s; }
+.form-group input:focus, input:focus, select:focus { outline: none; border-color: #1a4731; }
+input[readonly] { background: #f5f6f8; color: #888; cursor: default; }
+.btn-primary { background: #1a4731; color: #fff; border: none; padding: 10px 20px; border-radius: 8px; font-size: 14px; font-family: inherit; cursor: pointer; font-weight: 600; }
+.btn-primary:hover { background: #1e5a3c; }
+.btn-secondary { background: #fff; color: #444; border: 1px solid #ccc; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-family: inherit; cursor: pointer; }
+.btn-secondary:hover { background: #f5f6f8; }
+.btn-danger { background: transparent; color: #a32d2d; border: 1px solid #f0b0b0; padding: 6px 10px; border-radius: 7px; font-size: 12px; font-family: inherit; cursor: pointer; }
+.btn-danger:hover { background: #fff0f0; }
+.btn-print { background: #185fa5; color: #fff; border: none; padding: 10px 20px; border-radius: 8px; font-size: 14px; font-family: inherit; cursor: pointer; font-weight: 600; }
+.btn-amber { background: #b36b00; color: #fff; border: none; padding: 10px 20px; border-radius: 8px; font-size: 14px; font-family: inherit; cursor: pointer; font-weight: 600; }
+.btn-amber:hover { background: #c97b00; }
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 8px; }
+.stat-cell { background: #f5f6f8; border-radius: 8px; padding: 10px 8px; text-align: center; }
+.stat-cell .val { font-size: 24px; font-weight: 600; color: #1a1a1a; line-height: 1; }
+.stat-cell .lbl { font-size: 10px; color: #777; margin-top: 3px; text-transform: uppercase; letter-spacing: 0.4px; }
+.summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+.summary-card { background: #fff; border: 1px solid #e2e5e9; border-radius: 10px; padding: 12px; text-align: center; }
+.summary-card .big { font-size: 28px; font-weight: 700; }
+.summary-card .sub { font-size: 11px; color: #777; text-transform: uppercase; letter-spacing: 0.4px; margin-top: 2px; }
+.green { color: #1a7a4a; }
+.red { color: #a32d2d; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+table th { font-size: 11px; font-weight: 600; color: #666; text-transform: uppercase; letter-spacing: 0.5px; padding: 7px 10px; border-bottom: 1px solid #ddd; text-align: left; }
+table td { padding: 9px 10px; border-bottom: 1px solid #f0f0f0; color: #1a1a1a; vertical-align: middle; }
+table tr:last-child td { border-bottom: none; }
+table tr:hover td { background: #fafbfc; }
+.win { color: #1a7a4a; font-weight: 600; background: #eaf3de; padding: 2px 9px; border-radius: 10px; font-size: 12px; }
+.loss { color: #a32d2d; font-weight: 600; background: #fff0f0; padding: 2px 9px; border-radius: 10px; font-size: 12px; }
+.tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: 600; }
+.tag-blue { background: #e6f1fb; color: #185fa5; }
+.set-row { display: grid; grid-template-columns: 1fr 24px 1fr auto; align-items: center; gap: 8px; margin-bottom: 8px; }
+.set-row input { text-align: center; }
+.action-row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; }
+.empty-state { text-align: center; padding: 32px; color: #888; font-size: 14px; }
+.note-box { font-size: 12px; color: #666; background: #f5f6f8; padding: 10px 14px; border-radius: 8px; margin-top: 14px; border-left: 3px solid #1a4731; }
+
+/* ── LIVE TRACKER STYLES ── */
+.scoreboard { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; margin-bottom: 6px; }
+.team-score-block { text-align: center; }
+.team-score-block .tname { font-size: 15px; font-weight: 700; color: #1a1a1a; margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.score-display { font-size: 64px; font-weight: 800; line-height: 1; color: #1a4731; }
+.score-display.opp { color: #a32d2d; }
+.vs-sep { font-size: 22px; color: #aaa; font-weight: 700; text-align: center; }
+.score-btns { display: flex; gap: 6px; justify-content: center; margin-top: 8px; }
+.score-btns button { width: 38px; height: 38px; border-radius: 50%; border: none; font-size: 20px; font-weight: 700; cursor: pointer; font-family: inherit; }
+.btn-plus { background: #1a4731; color: #fff; }
+.btn-plus:hover { background: #1e5a3c; }
+.btn-minus { background: #f5f6f8; color: #555; border: 1px solid #ccc !important; }
+.btn-minus:hover { background: #e8eaed; }
+.set-indicator { display: flex; gap: 8px; justify-content: center; margin: 10px 0 4px; flex-wrap: wrap; }
+.set-pill { padding: 4px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; background: #f5f6f8; color: #666; border: 1px solid #ddd; cursor: pointer; }
+.set-pill.active { background: #1a4731; color: #fff; border-color: #1a4731; }
+.set-pill.done { background: #e8f5ee; color: #1a7a4a; border-color: #b2dfcc; }
+.court-wrap { position: relative; width: 100%; max-width: 480px; margin: 0 auto; }
+.court-svg { width: 100%; border-radius: 8px; }
+.rotation-label { font-size: 11px; color: #666; text-align: center; margin-top: 6px; }
+.player-slot { cursor: pointer; transition: all 0.15s; }
+.player-slot:hover rect { fill: #1a4731 !important; }
+.player-slot:hover text { fill: #fff !important; }
+.rotation-controls { display: flex; gap: 8px; justify-content: center; margin: 10px 0; }
+.btn-rotate { background: #185fa5; color: #fff; border: none; padding: 8px 18px; border-radius: 8px; font-size: 13px; font-family: inherit; cursor: pointer; font-weight: 600; }
+.btn-rotate:hover { background: #1a6bbf; }
+.lineup-table { width: 100%; }
+.lineup-table th { font-size: 11px; }
+.lineup-table td input { width: 100%; font-size: 13px; padding: 5px 7px; border: 1px solid #ddd; border-radius: 6px; }
+.lineup-table td select { width: 100%; font-size: 12px; padding: 5px 7px; border: 1px solid #ddd; border-radius: 6px; }
+.pos-badge { display: inline-block; font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 10px; background: #e6f1fb; color: #185fa5; }
+.rally-log { max-height: 160px; overflow-y: auto; font-size: 12px; }
+.rally-entry { display: flex; gap: 6px; align-items: center; padding: 4px 0; border-bottom: 1px solid #f0f0f0; }
+.rally-entry:last-child { border-bottom: none; }
+.rally-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.dot-us { background: #1a4731; }
+.dot-them { background: #a32d2d; }
+.set-summary-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.set-chip { background: #f5f6f8; border: 1px solid #ddd; border-radius: 8px; padding: 5px 12px; font-size: 13px; font-weight: 600; }
+.set-chip.w { background: #eaf3de; border-color: #b2dfcc; color: #1a7a4a; }
+.set-chip.l { background: #fff0f0; border-color: #f0b0b0; color: #a32d2d; }
+
+/* ── OFFICIAL SCORESHEET STYLES ── */
+.ss-wrap { background:#fff; border:2px solid #222; font-family:'Segoe UI',Arial,sans-serif; font-size:11px; color:#111; width:100%; }
+.ss-title { text-align:center; font-size:15px; font-weight:700; padding:7px 0 4px; border-bottom:1.5px solid #222; letter-spacing:1px; text-transform:uppercase; }
+.ss-meta { display:grid; grid-template-columns:1fr 2fr 1fr 2fr 1fr; gap:0; border-bottom:1px solid #888; }
+.ss-meta-cell { padding:5px 8px; border-right:1px solid #bbb; }
+.ss-meta-cell:last-child { border-right:none; }
+.ss-meta-label { font-size:10px; color:#555; display:block; }
+.ss-meta-input { width:100%; border:none; border-bottom:1px solid #888; font-size:12px; font-family:inherit; background:transparent; outline:none; padding:1px 0; }
+.ss-meta2 { display:grid; grid-template-columns:1fr auto 1fr auto 1fr auto 1fr; gap:0; border-bottom:1.5px solid #222; align-items:center; padding:4px 8px; font-size:11px; }
+.ss-meta2 label { font-size:10px; color:#555; margin-right:4px; }
+.ss-meta2 input[type=text] { border:none; border-bottom:1px solid #888; font-size:11px; font-family:inherit; background:transparent; outline:none; width:80px; }
+.ss-level-group { display:flex; gap:6px; align-items:center; }
+.ss-level-group label { display:flex; align-items:center; gap:2px; font-size:10px; cursor:pointer; }
+/* Main grid */
+.ss-grid { display:grid; grid-template-columns:1fr 14px 1fr; width:100%; }
+.ss-team-side { display:grid; grid-template-columns:32px 52px 36px 36px 1fr; }
+.ss-center-col { border-left:1.5px solid #222; border-right:1.5px solid #222; display:flex; flex-direction:column; align-items:center; }
+/* Header rows */
+.ss-hdr-team { grid-column:1/-1; background:#c8c8c8; border-bottom:1px solid #888; display:grid; grid-template-columns:32px 52px 36px 36px 1fr; }
+.ss-hdr-right { grid-column:1/-1; background:#c8c8c8; border-bottom:1px solid #888; display:grid; grid-template-columns:32px 52px 36px 36px 1fr; }
+.ss-hdr-cell { padding:5px 4px; font-weight:700; font-size:11px; border-right:1px solid #aaa; }
+.ss-hdr-cell:last-child { border-right:none; }
+.ss-hdr-team-name { grid-column:1/5; background:#c8c8c8; padding:6px 8px; font-weight:700; font-size:12px; }
+.ss-hdr-team-score { background:#c8c8c8; padding:6px 4px; text-align:center; }
+.ss-col-hdr { background:#c8c8c8; display:grid; grid-template-columns:32px 52px 36px 36px 1fr; border-bottom:1.5px solid #222; }
+.ss-col-hdr-cell { padding:4px 3px; font-size:9px; font-weight:700; border-right:1px solid #aaa; text-align:center; line-height:1.2; }
+.ss-col-hdr-cell:last-child { border-right:none; }
+/* Score rows */
+.ss-score-row { display:grid; grid-template-columns:32px 52px 36px 36px 1fr; border-bottom:1px solid #ddd; min-height:34px; }
+.ss-score-row:nth-child(even) { background:#f9f9f9; }
+.ss-score-cell { border-right:1px solid #ddd; padding:2px 3px; display:flex; align-items:center; justify-content:center; }
+.ss-score-cell:last-child { border-right:none; }
+.ss-srv-ord { font-size:13px; font-weight:700; font-style:italic; color:#222; }
+.ss-player-input { width:100%; border:none; background:transparent; font-size:11px; font-family:inherit; outline:none; text-align:center; }
+.ss-timeout-boxes { display:flex; gap:3px; align-items:center; justify-content:center; }
+.ss-to-box { width:11px; height:11px; border:1.5px solid #444; border-radius:2px; cursor:pointer; flex-shrink:0; }
+.ss-to-box.checked { background:#1a4731; border-color:#1a4731; }
+/* Scoring grid cells */
+.ss-score-grid { display:flex; flex-wrap:nowrap; width:100%; }
+.ss-pt { width:100%; min-width:14px; height:34px; border-right:1px solid #ccc; display:flex; align-items:center; justify-content:center; font-size:9px; color:#bbb; cursor:pointer; user-select:none; position:relative; flex:1; }
+.ss-pt:last-child { border-right:none; }
+.ss-pt.scored-us { background:#c8e6c9; color:#1a4731; font-weight:700; font-size:9px; }
+.ss-pt.scored-them { background:#ffcdd2; color:#a32d2d; font-weight:700; font-size:9px; }
+.ss-pt-num { font-size:8px; color:#ccc; }
+/* Center scoring numbers column */
+.ss-center-nums { display:flex; flex-direction:column; align-items:center; justify-content:center; width:100%; padding:4px 2px; font-size:8px; color:#555; line-height:1.8; text-align:center; font-weight:600; }
+.ss-first-serve { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:6px 4px; background:#222; color:#fff; font-size:9px; font-weight:700; text-align:center; line-height:1.3; cursor:pointer; }
+.ss-first-serve input[type=checkbox] { margin-top:4px; width:14px; height:14px; cursor:pointer; }
+/* Final score row */
+.ss-final-row { border-top:2px solid #222; background:#eee; display:grid; grid-template-columns:1fr 14px 1fr; }
+.ss-final-cell { padding:5px 8px; font-weight:700; font-size:12px; display:flex; align-items:center; gap:6px; }
+.ss-final-input { width:48px; border:none; border-bottom:2px solid #222; font-size:16px; font-weight:800; text-align:center; background:transparent; font-family:inherit; outline:none; }
+/* Sub-header divider */
+.ss-divider { height:1.5px; background:#222; grid-column:1/-1; }
+
+@media print {
+  body { background: white; }
+  .container { max-width: 100%; padding: 6px; }
+  .tabs, .action-row, .btn-primary, .btn-secondary, .btn-danger, .btn-print, .btn-amber, .btn-rotate, .no-print, .header { display: none !important; }
+  .panel { display: block !important; }
+  #panel-game, #panel-team, #panel-players, #panel-tracker, #panel-report { display: none !important; }
+  #panel-scoresheet { display: block !important; }
+  .card { box-shadow: none; border: 1px solid #ccc; page-break-inside: avoid; }
+  .ss-wrap { border: 2px solid #000; page-break-after: always; }
+  .ss-pt.scored-us { -webkit-print-color-adjust: exact; print-color-adjust: exact; background: #c8e6c9 !important; }
+  .ss-pt.scored-them { -webkit-print-color-adjust: exact; print-color-adjust: exact; background: #ffcdd2 !important; }
+  .ss-to-box.checked { -webkit-print-color-adjust: exact; print-color-adjust: exact; background: #1a4731 !important; }
+  .ss-first-serve, div[style*="background:#111"] { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  div[style*="background:#c8c8c8"], div[style*="background:#d8d8d8"] { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+@media (max-width: 600px) {
+  .form-row.three { grid-template-columns: 1fr 1fr; }
+  .summary-grid { grid-template-columns: 1fr 1fr; }
+  .tab { font-size: 11px; padding: 8px 3px; min-width: 60px; }
+  .score-display { font-size: 48px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div>
+      <h1>🏐 Volleyball Stats Tracker</h1>
+      <p>Nido de Aguilas · GA Game &amp; Leadership · Mr. Seavey</p>
+    </div>
+    <span class="badge">Season 2026</span>
+  </div>
+
+  <div class="tabs no-print">
+    <button class="tab active" onclick="switchTab('tracker')">🎯 Live Tracker</button>
+    <button class="tab" onclick="switchTab('scoresheet')">📝 Scoresheet</button>
+    <button class="tab" onclick="switchTab('game')">📋 Log Game</button>
+    <button class="tab" onclick="switchTab('team')">📊 Team Stats</button>
+    <button class="tab" onclick="switchTab('players')">👤 Players</button>
+    <button class="tab" onclick="switchTab('report')">📄 Report</button>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       LIVE GAME TRACKER TAB
+  ══════════════════════════════════════════ -->
+  <div id="panel-tracker" class="panel active">
+
+    <!-- Setup -->
+    <div class="card">
+      <div class="card-title">🏐 Match Setup</div>
+      <div class="form-row three">
+        <div class="form-group"><label>Date</label><input type="date" id="lt-date"></div>
+        <div class="form-group"><label>Our Team</label><input type="text" id="lt-us" placeholder="e.g. Team Condor"></div>
+        <div class="form-group"><label>Opponent</label><input type="text" id="lt-them" placeholder="Opponent name"></div>
+      </div>
+    </div>
+
+    <!-- Player Setup -->
+    <div class="card">
+      <div class="card-title">👥 Enter Starting Lineup (Serve Order I → VI)</div>
+      <p style="font-size:12px;color:#777;margin-bottom:12px;">Enter players in serve order — Player I serves first. Both teams use the same rotation rules.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div>
+          <div style="font-weight:700;font-size:13px;margin-bottom:8px;color:#1a4731;">🟢 Our Team</div>
+          <div id="us-lineup"></div>
+        </div>
+        <div>
+          <div style="font-weight:700;font-size:13px;margin-bottom:8px;color:#a32d2d;">🔴 Opponent</div>
+          <div id="them-lineup"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scoreboard -->
+    <div class="card">
+      <div class="card-title">📊 Live Score</div>
+      <div class="set-indicator" id="set-indicator"></div>
+      <div class="scoreboard">
+        <div class="team-score-block">
+          <div class="tname" id="sb-us-name">Our Team</div>
+          <div class="score-display" id="sb-us-score">0</div>
+          <div style="font-size:11px;color:#1a7a4a;margin-top:4px;font-weight:600;" id="sb-us-server">Serving: —</div>
+        </div>
+        <div class="vs-sep">VS</div>
+        <div class="team-score-block">
+          <div class="tname" id="sb-them-name">Opponent</div>
+          <div class="score-display opp" id="sb-them-score">0</div>
+          <div style="font-size:11px;color:#a32d2d;margin-top:4px;font-weight:600;" id="sb-them-server">Serving: —</div>
+        </div>
+      </div>
+      <!-- Who scored buttons -->
+      <div style="margin-top:14px;">
+        <div style="font-size:12px;font-weight:600;color:#555;text-align:center;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.4px;">Who scored this point?</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div>
+            <div style="font-size:11px;font-weight:700;color:#1a4731;margin-bottom:6px;text-align:center;">🟢 OUR TEAM scored</div>
+            <div id="us-score-btns" style="display:flex;flex-direction:column;gap:5px;"></div>
+          </div>
+          <div>
+            <div style="font-size:11px;font-weight:700;color:#a32d2d;margin-bottom:6px;text-align:center;">🔴 OPPONENT scored</div>
+            <div id="them-score-btns" style="display:flex;flex-direction:column;gap:5px;"></div>
+          </div>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn-danger" onclick="undoLastPoint()">↩ Undo Last Point</button>
+        <button class="btn-secondary" onclick="nextSet()">➡️ End Set / Next Set</button>
+      </div>
+      <div id="set-history" style="margin-top:12px;"></div>
+    </div>
+
+    <!-- Point Log -->
+    <div class="card">
+      <div class="card-title">📋 Point Log — Current Set</div>
+      <div style="font-size:12px;color:#888;margin-bottom:8px;">Each row = one point. Boxed points 📦 = rotation happened after that point.</div>
+      <div id="point-log-us" style="margin-bottom:14px;">
+        <div style="font-weight:700;font-size:12px;color:#1a4731;margin-bottom:6px;">🟢 OUR TEAM points</div>
+        <div id="us-point-rows"></div>
+      </div>
+      <div id="point-log-them">
+        <div style="font-weight:700;font-size:12px;color:#a32d2d;margin-bottom:6px;">🔴 OPPONENT points</div>
+        <div id="them-point-rows"></div>
+      </div>
+    </div>
+
+    <!-- Rotation view -->
+    <div class="card">
+      <div class="card-title">🔄 Current Rotation</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;" id="rotation-display"></div>
+    </div>
+
+    <!-- Save -->
+    <div class="card">
+      <div class="card-title">💾 Save This Match</div>
+      <p style="font-size:13px;color:#555;margin-bottom:12px;">Saves scores, point log, and player data to game history.</p>
+      <div class="action-row">
+        <button class="btn-danger" onclick="clearTracker()">🗑 Clear All</button>
+        <button class="btn-amber" onclick="saveTrackerAsGame()">💾 Save Match to History</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       OFFICIAL SCORESHEET TAB
+  ══════════════════════════════════════════ -->
+  <div id="panel-scoresheet" class="panel">
+    <div class="card no-print" style="margin-bottom:12px;">
+      <div class="card-title">📝 Official Scoresheet</div>
+      <p style="font-size:13px;color:#555;margin-bottom:12px;">Fill in the scoresheet like the official paper version. Click any scoring cell to cycle through: <strong style="color:#1a7a4a;">● Our point</strong> → <strong style="color:#a32d2d;">✕ Their point</strong> → clear. On each scoring cell you can also mark <strong>🎯 Ace</strong> or <strong>💥 Kill</strong>. When the game is done, hit Save & Analyze.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-primary" onclick="window.print()">🖨️ Print Scoresheet</button>
+        <button class="btn-amber" onclick="saveScoresheetAsGame()">📊 Save & Analyze Game</button>
+        <button class="btn-secondary" onclick="addScoresheetSet()">+ Add Another Set</button>
+        <button class="btn-danger" onclick="clearScoresheet()">🗑 Clear Sheet</button>
+      </div>
+    </div>
+    <div id="scoresheet-sets"></div>
+    <!-- Analysis output — shown after saving -->
+    <div id="ss-analysis" style="display:none;"></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       LOG GAME TAB
+  ══════════════════════════════════════════ -->
+  <div id="panel-game" class="panel">
+    <div class="card">
+      <div class="card-title">📅 Game Information</div>
+      <div class="form-row three">
+        <div class="form-group"><label>Date</label><input type="date" id="g-date"></div>
+        <div class="form-group"><label>Our Team Name</label><input type="text" id="g-us" placeholder="e.g. Team Condor"></div>
+        <div class="form-group"><label>Opponent</label><input type="text" id="g-them" placeholder="Opponent team name"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">🏆 Set Scores</div>
+      <div id="sets-container"></div>
+      <div class="action-row" style="justify-content:flex-start; margin-top:10px;">
+        <button class="btn-secondary" onclick="addSet()">+ Add Set</button>
+        <button class="btn-danger" onclick="removeLastSet()">− Remove Set</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">📈 Team Stats This Game</div>
+      <div class="form-row three">
+        <div class="form-group"><label>Aces</label><input type="number" id="t-aces" min="0" value="0" oninput="calcPct()"></div>
+        <div class="form-group"><label>Serve Errors</label><input type="number" id="t-serr" min="0" value="0" oninput="calcPct()"></div>
+        <div class="form-group"><label>Serve % (auto)</label><input type="text" id="t-spct" readonly placeholder="—"></div>
+      </div>
+      <div class="form-row three">
+        <div class="form-group"><label>Kills</label><input type="number" id="t-kills" min="0" value="0" oninput="calcPct()"></div>
+        <div class="form-group"><label>Attack Errors</label><input type="number" id="t-aerr" min="0" value="0" oninput="calcPct()"></div>
+        <div class="form-group"><label>Attack Efficiency</label><input type="text" id="t-apct" readonly placeholder="—"></div>
+      </div>
+      <div class="form-row three">
+        <div class="form-group"><label>Digs</label><input type="number" id="t-digs" min="0" value="0"></div>
+        <div class="form-group"><label>Blocks</label><input type="number" id="t-blocks" min="0" value="0"></div>
+        <div class="form-group"><label>Assists</label><input type="number" id="t-assists" min="0" value="0"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Receiving Errors</label><input type="number" id="t-rerr" min="0" value="0"></div>
+        <div class="form-group"><label>Game Notes</label><input type="text" id="t-notes" placeholder="Optional notes"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">👤 Individual Player Stats</div>
+      <div id="player-stats-container"></div>
+      <div style="margin-top:10px;">
+        <button class="btn-secondary" onclick="addPlayerRow()">+ Add Player</button>
+      </div>
+    </div>
+    <div class="action-row">
+      <button class="btn-secondary" onclick="clearGameForm()">Clear Form</button>
+      <button class="btn-primary" onclick="saveGame()">💾 Save Game</button>
+    </div>
+  </div>
+
+  <!-- TEAM STATS -->
+  <div id="panel-team" class="panel">
+    <div id="team-summary"></div>
+    <div id="team-games-list"></div>
+  </div>
+
+  <!-- PLAYER STATS -->
+  <div id="panel-players" class="panel">
+    <div id="player-summary"></div>
+  </div>
+
+  <!-- REPORT -->
+  <div id="panel-report" class="panel">
+    <div id="report-content"></div>
+  </div>
+</div>
+
+<!-- Stat Type Modal (Live Tracker only — Ace & Kill) -->
+<div id="stat-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:999;align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:16px;padding:24px 24px 20px;width:320px;max-width:95vw;box-shadow:0 8px 40px rgba(0,0,0,0.25);">
+    <div style="font-size:15px;font-weight:700;margin-bottom:4px;" id="stat-modal-title">How was the point scored?</div>
+    <div style="font-size:12px;color:#888;margin-bottom:18px;">Select the type of play.</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+      <button onclick="confirmStatPoint('Ace')"
+        style="padding:20px 10px;border:2px solid #185fa5;background:#e6f1fb;border-radius:12px;
+               font-size:15px;font-family:inherit;cursor:pointer;font-weight:700;color:#185fa5;
+               display:flex;flex-direction:column;align-items:center;gap:6px;">
+        <span style="font-size:32px;">🎯</span>Ace
+        <span style="font-size:10px;font-weight:400;color:#555;">Serve winner</span>
+      </button>
+      <button onclick="confirmStatPoint('Kill')"
+        style="padding:20px 10px;border:2px solid #a32d2d;background:#fff0f0;border-radius:12px;
+               font-size:15px;font-family:inherit;cursor:pointer;font-weight:700;color:#a32d2d;
+               display:flex;flex-direction:column;align-items:center;gap:6px;">
+        <span style="font-size:32px;">💥</span>Kill
+        <span style="font-size:10px;font-weight:400;color:#555;">Attack point</span>
+      </button>
+    </div>
+    <button onclick="confirmStatPoint('Other')"
+      style="width:100%;padding:10px;border:1px solid #ddd;background:#f5f6f8;border-radius:8px;
+             font-size:13px;font-family:inherit;cursor:pointer;color:#666;margin-bottom:8px;font-weight:600;">
+      Other point
+    </button>
+    <button onclick="cancelStatModal()"
+      style="width:100%;padding:9px;border:1px solid #f0b0b0;background:transparent;border-radius:8px;
+             font-size:13px;font-family:inherit;cursor:pointer;color:#a32d2d;">
+      Cancel
+    </button>
+  </div>
+</div>
+
+<script>
+// ─── PERSISTENCE ───────────────────────────────────────────
+let games = [];
+try { games = JSON.parse(localStorage.getItem('vb-nido-ga') || '[]'); } catch(e) {}
+function save() { try { localStorage.setItem('vb-nido-ga', JSON.stringify(games)); } catch(e) {} }
+
+// ─── TABS ───────────────────────────────────────────────────
+function switchTab(id) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  const tabs = ['tracker','scoresheet','game','team','players','report'];
+  document.querySelectorAll('.tab')[tabs.indexOf(id)].classList.add('active');
+  document.getElementById('panel-'+id).classList.add('active');
+  if(id==='team') renderTeam();
+  if(id==='players') renderPlayers();
+  if(id==='report') renderReport();
+  if(id==='scoresheet') renderScoresheets();
+}
+
+// ─── LIVE TRACKER — CUSTOM SCORING LOGIC ──────────────────
+/*
+  ROTATION RULES (from description):
+  - Each team has 6 players in serve order [0..5] (I–VI)
+  - The player at serve order index [serveIdx] is the current server
+  - When the SERVING team scores → same server keeps serving, point logged under server's name, NO rotation
+  - When the RECEIVING team scores → receiving team now serves, ROTATION happens on the team that JUST LOST serve
+    (they rotate one position to the left from setter's perspective = serveIdx advances by 1 mod 6)
+  - The point is logged under the player who scored (new server of receiving team)
+  - Points that caused a rotation are BOXED 📦
+  - Point labels: "Jose scored the 4th point for their team"
+*/
+
+document.getElementById('lt-date').valueAsDate = new Date();
+
+// State — two teams, each with 6 player slots
+function mkTeam() {
+  return Array.from({length:6}, () => ({name:'', num:''}));
+}
+
+let trState = {
+  usPlayers: mkTeam(),    // serve order 0-5 = I-VI
+  themPlayers: mkTeam(),
+  usServeIdx: 0,          // current server index (0-5)
+  themServeIdx: 0,
+  servingTeam: 'us',      // who is serving right now
+  pointLog: [],           // all points this set: {team, playerName, teamPointNum, isBoxed, usScore, themScore}
+  usScore: 0,
+  themScore: 0,
+  setNum: 1,
+  completedSets: []       // [{us,them,usWins,log}]
+};
+
+function ordinal(n) {
+  const s = ['th','st','nd','rd'], v = n % 100;
+  return n + (s[(v-20)%10] || s[v] || s[0]);
+}
+
+function renderLineupInputs() {
+  const LABELS = ['I','II','III','IV','V','VI'];
+  ['us','them'].forEach(side => {
+    const players = side==='us' ? trState.usPlayers : trState.themPlayers;
+    document.getElementById(`${side}-lineup`).innerHTML = players.map((p,i) => `
+      <div style="display:grid;grid-template-columns:28px 52px 1fr;gap:6px;align-items:center;margin-bottom:6px;">
+        <span style="font-size:12px;font-weight:700;color:#888;">${LABELS[i]}</span>
+        <input type="text" placeholder="#" value="${p.num||''}"
+          oninput="trState.${side}Players[${i}].num=this.value;renderTrackerUI()"
+          style="font-size:13px;padding:5px 7px;border:1px solid #ddd;border-radius:6px;text-align:center;">
+        <input type="text" placeholder="Player name" value="${p.name||''}"
+          oninput="trState.${side}Players[${i}].name=this.value;renderTrackerUI()"
+          style="font-size:13px;padding:5px 7px;border:1px solid #ddd;border-radius:6px;">
+      </div>`).join('');
+  });
+}
+
+function currentServer(side) {
+  const idx = side==='us' ? trState.usServeIdx : trState.themServeIdx;
+  const players = side==='us' ? trState.usPlayers : trState.themPlayers;
+  const p = players[idx];
+  return p.name || `Player ${idx+1}`;
+}
+
+// Pending point — set when player tapped, cleared after stat chosen
+let pendingPoint = null;
+
+function scorePoint(scoringTeam, playerIdx) {
+  const players = scoringTeam==='us' ? trState.usPlayers : trState.themPlayers;
+  const player = players[playerIdx];
+  const playerName = player.name || `Player ${playerIdx+1}`;
+  // Store pending so modal can complete it
+  pendingPoint = { scoringTeam, playerIdx, playerName };
+  // Open stat popup
+  const color = scoringTeam==='us' ? '#1a4731' : '#a32d2d';
+  document.getElementById('stat-modal-title').textContent = `${playerName} scored — what was it?`;
+  document.getElementById('stat-modal-title').style.color = color;
+  document.getElementById('stat-modal').style.display = 'flex';
+}
+
+function confirmStatPoint(statType) {
+  document.getElementById('stat-modal').style.display = 'none';
+  if(!pendingPoint) return;
+  const { scoringTeam, playerIdx, playerName } = pendingPoint;
+  pendingPoint = null;
+
+  const wasServing = trState.servingTeam === scoringTeam;
+  let isBoxed = false;
+
+  if(!wasServing) {
+    const losingTeam = scoringTeam === 'us' ? 'them' : 'us';
+    if(losingTeam === 'us') trState.usServeIdx = (trState.usServeIdx + 1) % 6;
+    else trState.themServeIdx = (trState.themServeIdx + 1) % 6;
+    trState.servingTeam = scoringTeam;
+    isBoxed = true;
+  }
+
+  const teamPointNum = trState.pointLog.filter(p => p.team === scoringTeam).length + 1;
+
+  if(scoringTeam==='us') trState.usScore++;
+  else trState.themScore++;
+
+  trState.pointLog.push({
+    team: scoringTeam,
+    playerName,
+    playerIdx,
+    teamPointNum,
+    isBoxed,
+    statType,
+    usScore: trState.usScore,
+    themScore: trState.themScore,
+    time: new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})
+  });
+
+  renderTrackerUI();
+}
+
+function cancelStatModal() {
+  document.getElementById('stat-modal').style.display = 'none';
+  pendingPoint = null;
+}
+
+function undoLastPoint() {
+  if(!trState.pointLog.length) return;
+  const last = trState.pointLog.pop();
+  // Reverse score
+  if(last.team==='us') trState.usScore = Math.max(0, trState.usScore-1);
+  else trState.themScore = Math.max(0, trState.themScore-1);
+  // If it was boxed, a rotation happened — reverse it (rotate back = -1 mod 6)
+  if(last.isBoxed) {
+    const losingTeam = last.team === 'us' ? 'them' : 'us';
+    if(losingTeam==='us') trState.usServeIdx = (trState.usServeIdx + 5) % 6;
+    else trState.themServeIdx = (trState.themServeIdx + 5) % 6;
+    trState.servingTeam = losingTeam; // they had the serve before
+  }
+  renderTrackerUI();
+}
+
+function nextSet() {
+  const s = {us: trState.usScore, them: trState.themScore, log: [...trState.pointLog]};
+  if(s.us===0&&s.them===0&&!confirm('Set score is 0-0. End set anyway?')) return;
+  trState.completedSets.push(s);
+  trState.usScore=0; trState.themScore=0;
+  trState.pointLog=[];
+  trState.setNum++;
+  renderTrackerUI();
+}
+
+function renderTrackerUI() {
+  const usName = document.getElementById('lt-us').value || 'Our Team';
+  const themName = document.getElementById('lt-them').value || 'Opponent';
+
+  // Update name displays
+  document.getElementById('sb-us-name').textContent = usName;
+  document.getElementById('sb-them-name').textContent = themName;
+  document.getElementById('sb-us-score').textContent = trState.usScore;
+  document.getElementById('sb-them-score').textContent = trState.themScore;
+
+  // Serving indicators
+  const usServing = trState.servingTeam==='us';
+  document.getElementById('sb-us-server').textContent = usServing ? `🏐 Serving: ${currentServer('us')}` : `Receiving`;
+  document.getElementById('sb-them-server').textContent = !usServing ? `🏐 Serving: ${currentServer('them')}` : `Receiving`;
+  document.getElementById('sb-us-server').style.color = usServing ? '#1a7a4a' : '#aaa';
+  document.getElementById('sb-them-server').style.color = !usServing ? '#a32d2d' : '#aaa';
+
+  // Set indicator pills
+  const pills = trState.completedSets.map((s,i)=>{
+    const w=s.us>s.them;
+    return `<span class="set-pill done">${w?'✓':'✗'} Set ${i+1}: ${s.us}–${s.them}</span>`;
+  }).join('') + `<span class="set-pill active">Set ${trState.setNum}</span>`;
+  document.getElementById('set-indicator').innerHTML = pills;
+
+  // Score buttons — show all 6 players for each team
+  const LABELS = ['I','II','III','IV','V','VI'];
+  ['us','them'].forEach(side => {
+    const players = side==='us' ? trState.usPlayers : trState.themPlayers;
+    const serveIdx = side==='us' ? trState.usServeIdx : trState.themServeIdx;
+    const color = side==='us' ? '#1a4731' : '#a32d2d';
+    const btnId = `${side}-score-btns`;
+    document.getElementById(btnId).innerHTML = players.map((p,i) => {
+      const isServer = i === serveIdx;
+      const name = p.name || `Player ${i+1}`;
+      const label = LABELS[i];
+      return `<button onclick="scorePoint('${side}',${i})"
+        style="width:100%;padding:7px 10px;border:2px solid ${isServer?color:'#ddd'};
+               background:${isServer?color:'#fff'};color:${isServer?'#fff':'#333'};
+               border-radius:8px;font-size:13px;font-family:inherit;cursor:pointer;
+               font-weight:${isServer?'700':'400'};text-align:left;display:flex;justify-content:space-between;align-items:center;">
+          <span>${label} — ${name}${p.num?' (#'+p.num+')':''}</span>
+          ${isServer?'<span style="font-size:10px;opacity:0.85;">🏐 SERVER</span>':''}
+        </button>`;
+    }).join('');
+  });
+
+  // Point log — per team
+  const STAT_ICONS = { Ace:'🎯', Kill:'💥', Block:'🛡️', Dig:'🤿', Other:'•' };
+  const STAT_COLORS = { Ace:'#185fa5', Kill:'#7b1a1a', Block:'#5a3500', Dig:'#1a4731', Other:'#555' };
+  const STAT_BG = { Ace:'#e6f1fb', Kill:'#fff0f0', Block:'#faeeda', Dig:'#e8f5ee', Other:'#f5f5f5' };
+  ['us','them'].forEach(side => {
+    const pts = trState.pointLog.filter(p=>p.team===side);
+    const el = document.getElementById(`${side}-point-rows`);
+    if(!pts.length) { el.innerHTML=`<div style="color:#bbb;font-size:12px;padding:6px 0;">No points yet.</div>`; return; }
+    const color = side==='us'?'#1a4731':'#a32d2d';
+    const bgBox = side==='us'?'#eaf3de':'#fff0f0';
+    el.innerHTML = pts.map(p => {
+      const box = p.isBoxed;
+      const st = p.statType || 'Other';
+      const statBadge = `<span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;
+                                      background:${STAT_BG[st]};color:${STAT_COLORS[st]};white-space:nowrap;">
+                            ${STAT_ICONS[st]} ${st}</span>`;
+      return `<div style="display:flex;align-items:center;gap:6px;padding:5px 8px;margin-bottom:4px;
+                           border-radius:7px;background:${box?bgBox:'#f9f9f9'};
+                           border:${box?`2px solid ${color}`:'1px solid #eee'};flex-wrap:wrap;">
+        ${box?`<span style="font-size:14px;" title="Rotation happened">📦</span>`:'<span style="width:22px;"></span>'}
+        <span style="font-size:13px;font-weight:600;color:${color};">${p.playerName}</span>
+        <span style="font-size:12px;color:#666;">scored the <strong>${ordinal(p.teamPointNum)}</strong> point</span>
+        ${statBadge}
+        <span style="margin-left:auto;font-size:11px;font-weight:700;color:#555;">${p.usScore}–${p.themScore}</span>
+        ${box?`<span style="font-size:10px;color:${color};font-weight:700;white-space:nowrap;">↻ ROTATION</span>`:''}
+      </div>`;
+    }).reverse().join('');
+  });
+
+  // Rotation display
+  const rotEl = document.getElementById('rotation-display');
+  const SLABELS = ['I','II','III','IV','V','VI'];
+  rotEl.innerHTML = ['us','them'].map(side => {
+    const players = side==='us' ? trState.usPlayers : trState.themPlayers;
+    const si = side==='us' ? trState.usServeIdx : trState.themServeIdx;
+    const color = side==='us'?'#1a4731':'#a32d2d';
+    const name = side==='us' ? (document.getElementById('lt-us').value||'Our Team') : (document.getElementById('lt-them').value||'Opponent');
+    return `<div>
+      <div style="font-weight:700;font-size:12px;color:${color};margin-bottom:8px;">${side==='us'?'🟢':'🔴'} ${name} — Current Rotation</div>
+      ${players.map((p,i) => {
+        const isServer = i === si;
+        const nm = p.name||`Player ${i+1}`;
+        return `<div style="display:flex;align-items:center;gap:8px;padding:5px 8px;margin-bottom:4px;border-radius:6px;
+                             background:${isServer?color:'#f5f6f8'};color:${isServer?'#fff':'#333'};
+                             border:1px solid ${isServer?color:'#eee'};">
+          <span style="font-weight:700;font-size:12px;min-width:28px;">${SLABELS[i]}</span>
+          <span style="font-size:13px;">${nm}${p.num?' #'+p.num:''}</span>
+          ${isServer?'<span style="margin-left:auto;font-size:11px;font-weight:700;">🏐 SERVER</span>':''}
+        </div>`;
+      }).join('')}
+    </div>`;
+  }).join('');
+}
+
+function clearTracker() {
+  if(!confirm('Clear all tracker data?')) return;
+  trState = {
+    usPlayers:mkTeam(), themPlayers:mkTeam(),
+    usServeIdx:0, themServeIdx:0, servingTeam:'us',
+    pointLog:[], usScore:0, themScore:0, setNum:1, completedSets:[]
+  };
+  document.getElementById('lt-us').value='';
+  document.getElementById('lt-them').value='';
+  document.getElementById('lt-date').valueAsDate=new Date();
+  renderLineupInputs();
+  renderTrackerUI();
+}
+
+function saveTrackerAsGame() {
+  const date = document.getElementById('lt-date').value;
+  const us = document.getElementById('lt-us').value.trim()||'Our Team';
+  const them = document.getElementById('lt-them').value.trim()||'Opponent';
+  if(!date){alert('Please enter a date.');return;}
+  const allSets = [...trState.completedSets.map(s=>({us:s.us,them:s.them}))];
+  if(trState.usScore>0||trState.themScore>0) allSets.push({us:trState.usScore,them:trState.themScore});
+  if(!allSets.length){alert('No scores to save yet!');return;}
+  const uw=allSets.filter(s=>s.us>s.them).length, tw=allSets.filter(s=>s.them>s.us).length;
+
+  // Combine point logs from all sets + current
+  const allPoints = [
+    ...trState.completedSets.flatMap(s => s.log||[]),
+    ...trState.pointLog
+  ];
+
+  // Tally per-player stats from point log
+  const players = trState.usPlayers.filter(p=>p.name).map(p => {
+    const myPts = allPoints.filter(pt => pt.team==='us' && pt.playerName===p.name);
+    return {
+      num: p.num, name: p.name, pos:'',
+      aces:  myPts.filter(pt=>pt.statType==='Ace').length,
+      kills: myPts.filter(pt=>pt.statType==='Kill').length,
+      digs:  myPts.filter(pt=>pt.statType==='Dig').length,
+      blocks:myPts.filter(pt=>pt.statType==='Block').length,
+      assists:0, errors:0,
+      points: myPts.length
+    };
+  });
+
+  // Team totals
+  const usPts = allPoints.filter(p=>p.team==='us');
+  games.unshift({
+    id:Date.now(), date, us, them, sets:allSets, usWins:uw, themWins:tw, won:uw>tw,
+    teamStats:{
+      aces:   usPts.filter(p=>p.statType==='Ace').length,
+      kills:  usPts.filter(p=>p.statType==='Kill').length,
+      digs:   usPts.filter(p=>p.statType==='Dig').length,
+      blocks: usPts.filter(p=>p.statType==='Block').length,
+      serveErrors:0, attackErrors:0, assists:0, receiveErrors:0,
+      notes:'Saved from Live Tracker'
+    },
+    players, fromTracker:true
+  });
+  save();
+  alert(`✅ Match saved! ${us} ${uw>tw?'won':'lost'} ${uw}–${tw} in sets.`);
+}
+
+// ─── LOG GAME TAB ──────────────────────────────────────────
+let sets = [{us:0,them:0}];
+let playerRows = [];
+let pIdx = 0;
+
+document.getElementById('g-date').valueAsDate = new Date();
+
+function renderSets() {
+  document.getElementById('sets-container').innerHTML = sets.map((s,i) => `
+    <div style="margin-bottom:10px;">
+      <div style="font-size:12px;color:#666;margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:0.4px;">Set ${i+1}</div>
+      <div class="set-row">
+        <input type="number" min="0" max="35" value="${s.us}" oninput="sets[${i}].us=+this.value" placeholder="Our score" style="font-size:20px;font-weight:700;text-align:center;padding:10px;">
+        <span style="font-size:18px;color:#aaa;text-align:center;">–</span>
+        <input type="number" min="0" max="35" value="${s.them}" oninput="sets[${i}].them=+this.value" placeholder="Opp." style="font-size:20px;font-weight:700;text-align:center;padding:10px;">
+        <span style="font-size:12px;color:#999;">${s.us>s.them?'✓ Win':s.them>s.us?'✗ Loss':''}</span>
+      </div>
+    </div>
+  `).join('');
+}
+function addSet(){sets.push({us:0,them:0});renderSets();}
+function removeLastSet(){if(sets.length>1){sets.pop();renderSets();}}
+
+function renderPlayerRows(){
+  const c=document.getElementById('player-stats-container');
+  if(!playerRows.length){c.innerHTML='<p style="font-size:13px;color:#888;padding:8px 0;">No players added. Click "+ Add Player".</p>';return;}
+  c.innerHTML=`<div style="overflow-x:auto;"><table><thead><tr><th>#</th><th>Player Name</th><th>Pos</th><th>Aces</th><th>Kills</th><th>Digs</th><th>Blocks</th><th>Assists</th><th>Errors</th><th></th></tr></thead><tbody>${playerRows.map(id=>`
+    <tr>
+      <td><input type="number" id="pn-${id}" min="0" max="99" placeholder="#" style="width:44px;font-size:13px;padding:5px;text-align:center;"></td>
+      <td><input type="text" id="pp-${id}" placeholder="Player name" style="width:120px;font-size:13px;padding:5px;"></td>
+      <td><select id="ps-${id}" style="font-size:12px;padding:5px;"><option value="">—</option><option>S</option><option>OH</option><option>MB</option><option>OPP</option><option>L</option><option>DS</option></select></td>
+      <td><input type="number" id="pa-${id}" min="0" value="0" style="width:44px;font-size:13px;padding:5px;text-align:center;"></td>
+      <td><input type="number" id="pk-${id}" min="0" value="0" style="width:44px;font-size:13px;padding:5px;text-align:center;"></td>
+      <td><input type="number" id="pd-${id}" min="0" value="0" style="width:44px;font-size:13px;padding:5px;text-align:center;"></td>
+      <td><input type="number" id="pb-${id}" min="0" value="0" style="width:44px;font-size:13px;padding:5px;text-align:center;"></td>
+      <td><input type="number" id="pt-${id}" min="0" value="0" style="width:44px;font-size:13px;padding:5px;text-align:center;"></td>
+      <td><input type="number" id="pe-${id}" min="0" value="0" style="width:44px;font-size:13px;padding:5px;text-align:center;"></td>
+      <td><button class="btn-danger" onclick="removePlayer(${id})">✕</button></td>
+    </tr>`).join('')}</tbody></table></div>`;
+}
+function addPlayerRow(){const id=pIdx++;playerRows.push(id);renderPlayerRows();}
+function removePlayer(id){playerRows=playerRows.filter(r=>r!==id);renderPlayerRows();}
+
+function calcPct(){
+  const a=+document.getElementById('t-aces').value||0;
+  const se=+document.getElementById('t-serr').value||0;
+  const k=+document.getElementById('t-kills').value||0;
+  const ae=+document.getElementById('t-aerr').value||0;
+  document.getElementById('t-spct').value=(a+se)>0?Math.round((a/(a+se))*100)+'%':'—';
+  const ta=k+ae;
+  document.getElementById('t-apct').value=ta>0?Math.round(((k-ae)/ta)*100)+'%':'—';
+}
+
+function saveGame(){
+  const date=document.getElementById('g-date').value;
+  const us=document.getElementById('g-us').value.trim()||'Our Team';
+  const them=document.getElementById('g-them').value.trim()||'Opponent';
+  if(!date){alert('Please enter a date.');return;}
+  const uw=sets.filter(s=>s.us>s.them).length, tw=sets.filter(s=>s.them>s.us).length;
+  const players=playerRows.map(id=>({
+    num:document.getElementById('pn-'+id)?.value||'',
+    name:document.getElementById('pp-'+id)?.value||'Player',
+    pos:document.getElementById('ps-'+id)?.value||'',
+    aces:+(document.getElementById('pa-'+id)?.value||0),
+    kills:+(document.getElementById('pk-'+id)?.value||0),
+    digs:+(document.getElementById('pd-'+id)?.value||0),
+    blocks:+(document.getElementById('pb-'+id)?.value||0),
+    assists:+(document.getElementById('pt-'+id)?.value||0),
+    errors:+(document.getElementById('pe-'+id)?.value||0),
+  }));
+  games.unshift({id:Date.now(),date,us,them,sets:[...sets],usWins:uw,themWins:tw,won:uw>tw,
+    teamStats:{aces:+(document.getElementById('t-aces').value||0),serveErrors:+(document.getElementById('t-serr').value||0),kills:+(document.getElementById('t-kills').value||0),attackErrors:+(document.getElementById('t-aerr').value||0),digs:+(document.getElementById('t-digs').value||0),blocks:+(document.getElementById('t-blocks').value||0),assists:+(document.getElementById('t-assists').value||0),receiveErrors:+(document.getElementById('t-rerr').value||0),notes:document.getElementById('t-notes').value},players});
+  save();
+  alert('✅ Game saved!');
+  clearGameForm();
+}
+
+function clearGameForm(){
+  document.getElementById('g-date').valueAsDate=new Date();
+  ['g-us','g-them','t-notes','t-spct','t-apct'].forEach(id=>document.getElementById(id).value='');
+  ['t-aces','t-serr','t-kills','t-aerr','t-digs','t-blocks','t-assists','t-rerr'].forEach(id=>document.getElementById(id).value=0);
+  sets=[{us:0,them:0}]; playerRows=[]; renderSets(); renderPlayerRows();
+}
+
+// ─── TEAM STATS ────────────────────────────────────────────
+function renderTeam(){
+  const s=document.getElementById('team-summary'),g=document.getElementById('team-games-list');
+  if(!games.length){s.innerHTML='<div class="card"><div class="empty-state">No games logged yet.</div></div>';g.innerHTML='';return;}
+  const wins=games.filter(x=>x.won).length,losses=games.length-wins;
+  const tA=games.reduce((a,g)=>a+(g.teamStats?.aces||0),0);
+  const tK=games.reduce((a,g)=>a+(g.teamStats?.kills||0),0);
+  const tD=games.reduce((a,g)=>a+(g.teamStats?.digs||0),0);
+  const tB=games.reduce((a,g)=>a+(g.teamStats?.blocks||0),0);
+  const tAs=games.reduce((a,g)=>a+(g.teamStats?.assists||0),0);
+  s.innerHTML=`<div class="summary-grid"><div class="summary-card"><div class="big green">${wins}</div><div class="sub">Wins</div></div><div class="summary-card"><div class="big red">${losses}</div><div class="sub">Losses</div></div><div class="summary-card"><div class="big">${games.length}</div><div class="sub">Games</div></div><div class="summary-card"><div class="big">${Math.round((wins/games.length)*100)}%</div><div class="sub">Win Rate</div></div></div><div class="card" style="margin-bottom:14px;"><div class="card-title">📊 Season Totals</div><div class="stat-grid"><div class="stat-cell"><div class="val">${tA}</div><div class="lbl">Aces</div></div><div class="stat-cell"><div class="val">${tK}</div><div class="lbl">Kills</div></div><div class="stat-cell"><div class="val">${tD}</div><div class="lbl">Digs</div></div><div class="stat-cell"><div class="val">${tB}</div><div class="lbl">Blocks</div></div><div class="stat-cell"><div class="val">${tAs}</div><div class="lbl">Assists</div></div><div class="stat-cell"><div class="val">${(tA/games.length).toFixed(1)}</div><div class="lbl">Aces/gm</div></div></div></div>`;
+  g.innerHTML=`<div class="card"><div class="card-title">📋 All Games</div><div style="overflow-x:auto;"><table><thead><tr><th>Date</th><th>Opponent</th><th>Sets</th><th>Result</th><th>Aces</th><th>Kills</th><th>Digs</th><th>Source</th><th></th></tr></thead><tbody>${games.map(x=>`<tr><td style="font-size:12px;color:#666;">${x.date||'—'}</td><td style="font-weight:600;">${x.them}</td><td style="font-size:12px;">${x.sets.map(s=>`${s.us}–${s.them}`).join(', ')}</td><td><span class="${x.won?'win':'loss'}">${x.won?'Win':'Loss'}</span></td><td>${x.teamStats?.aces||0}</td><td>${x.teamStats?.kills||0}</td><td>${x.teamStats?.digs||0}</td><td style="font-size:11px;color:#999;">${x.fromTracker?'🎯 Tracker':'📋 Manual'}</td><td><button class="btn-danger" onclick="deleteGame(${x.id})">✕</button></td></tr>`).join('')}</tbody></table></div></div>`;
+}
+function deleteGame(id){if(!confirm('Delete this game?'))return;games=games.filter(g=>g.id!==id);save();renderTeam();}
+
+// ─── PLAYER STATS ──────────────────────────────────────────
+function renderPlayers(){
+  const c=document.getElementById('player-summary');
+  const all={};
+  games.forEach(g=>(g.players||[]).forEach(p=>{
+    if(!p.name)return;
+    const k=p.name.toLowerCase().trim();
+    if(!all[k])all[k]={name:p.name,num:p.num,pos:p.pos,games:0,aces:0,kills:0,digs:0,blocks:0,assists:0,errors:0};
+    all[k].games++;all[k].aces+=p.aces||0;all[k].kills+=p.kills||0;all[k].digs+=p.digs||0;all[k].blocks+=p.blocks||0;all[k].assists+=p.assists||0;all[k].errors+=p.errors||0;
+  }));
+  const players=Object.values(all).sort((a,b)=>(b.kills+b.aces+b.digs)-(a.kills+a.aces+a.digs));
+  if(!players.length){c.innerHTML='<div class="card"><div class="empty-state">No player data yet.</div></div>';return;}
+  c.innerHTML=`<div class="card"><div class="card-title">👤 Individual Statistics (Season)</div><div style="overflow-x:auto;"><table><thead><tr><th>#</th><th>Player</th><th>Pos</th><th>GP</th><th>Aces</th><th>Kills</th><th>Digs</th><th>Blocks</th><th>Assists</th><th>Errors</th></tr></thead><tbody>${players.map(p=>`<tr><td style="color:#888;">${p.num||'—'}</td><td style="font-weight:600;">${p.name}</td><td><span class="tag tag-blue">${p.pos||'—'}</span></td><td style="color:#888;">${p.games}</td><td>${p.aces}</td><td>${p.kills}</td><td>${p.digs}</td><td>${p.blocks}</td><td>${p.assists}</td><td style="color:#a32d2d;">${p.errors}</td></tr>`).join('')}</tbody></table></div></div>`;
+}
+
+// ─── REPORT ────────────────────────────────────────────────
+function renderReport(){
+  const c=document.getElementById('report-content');
+  if(!games.length){c.innerHTML='<div class="card"><div class="empty-state">No games to report yet.</div></div>';return;}
+  const today=new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+  const wins=games.filter(g=>g.won).length,losses=games.length-wins;
+  const all={};
+  games.forEach(g=>(g.players||[]).forEach(p=>{
+    if(!p.name)return;
+    const k=p.name.toLowerCase().trim();
+    if(!all[k])all[k]={name:p.name,num:p.num,pos:p.pos,games:0,aces:0,kills:0,digs:0,blocks:0,assists:0,errors:0};
+    all[k].games++;all[k].aces+=p.aces||0;all[k].kills+=p.kills||0;all[k].digs+=p.digs||0;all[k].blocks+=p.blocks||0;all[k].assists+=p.assists||0;all[k].errors+=p.errors||0;
+  }));
+  const players=Object.values(all).sort((a,b)=>b.kills-a.kills);
+  const tA=games.reduce((a,g)=>a+(g.teamStats?.aces||0),0);
+  const tK=games.reduce((a,g)=>a+(g.teamStats?.kills||0),0);
+  const tD=games.reduce((a,g)=>a+(g.teamStats?.digs||0),0);
+  const tB=games.reduce((a,g)=>a+(g.teamStats?.blocks||0),0);
+  const teamName=games[0]?.us||'Our Team';
+  c.innerHTML=`<div class="card"><div style="border-bottom:3px solid #1a4731;padding-bottom:14px;margin-bottom:18px;"><div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;"><div><div style="font-size:20px;font-weight:700;color:#1a4731;">🏐 Season Statistics Report</div><div style="font-size:13px;color:#666;margin-top:3px;">Nido de Aguilas · GA Game &amp; Leadership · Mr. Seavey · Season 2026</div></div><div style="text-align:right;"><div style="font-size:14px;font-weight:700;">${teamName}</div><div style="font-size:12px;color:#777;">Report Date: ${today}</div><div style="font-size:12px;color:#777;">Scorekeeper: Jose</div></div></div></div><div style="margin-bottom:18px;"><div style="font-size:12px;font-weight:600;color:#666;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Overall Record</div><div style="font-size:32px;font-weight:700;">${wins}–${losses} <span style="font-size:16px;color:#666;font-weight:400;">in ${games.length} games played</span></div></div><div style="margin-bottom:18px;"><div style="font-size:12px;font-weight:600;color:#666;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Season Team Totals</div><table><thead><tr><th>Statistic</th><th>Season Total</th><th>Per Game Average</th></tr></thead><tbody><tr><td>Aces</td><td>${tA}</td><td>${(tA/games.length).toFixed(1)}</td></tr><tr><td>Kills</td><td>${tK}</td><td>${(tK/games.length).toFixed(1)}</td></tr><tr><td>Digs</td><td>${tD}</td><td>${(tD/games.length).toFixed(1)}</td></tr><tr><td>Blocks</td><td>${tB}</td><td>${(tB/games.length).toFixed(1)}</td></tr></tbody></table></div>${players.length?`<div style="margin-bottom:18px;"><div style="font-size:12px;font-weight:600;color:#666;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Individual Player Statistics</div><div style="overflow-x:auto;"><table><thead><tr><th>#</th><th>Player</th><th>GP</th><th>Aces</th><th>Kills</th><th>Digs</th><th>Blocks</th><th>Assists</th><th>Errors</th></tr></thead><tbody>${players.map(p=>`<tr><td>${p.num||'—'}</td><td>${p.name}</td><td>${p.games}</td><td>${p.aces}</td><td>${p.kills}</td><td>${p.digs}</td><td>${p.blocks}</td><td>${p.assists}</td><td>${p.errors}</td></tr>`).join('')}</tbody></table></div></div>`:''}<div><div style="font-size:12px;font-weight:600;color:#666;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Game Results</div><table><thead><tr><th>Date</th><th>Opponent</th><th>Set Scores</th><th>Result</th></tr></thead><tbody>${games.map(g=>`<tr><td>${g.date||'—'}</td><td>${g.them}</td><td>${g.sets.map(s=>`${s.us}–${s.them}`).join(', ')}</td><td><span class="${g.won?'win':'loss'}">${g.won?'Win':'Loss'}</span></td></tr>`).join('')}</tbody></table></div></div><div class="note-box">📎 <strong>Share with League Managers:</strong> Click "Print / Save as PDF" below → save as PDF → upload to your shared Google Drive folder or send via email.</div><div class="action-row"><button class="btn-print" onclick="window.print()">🖨️ Print / Save as PDF</button></div>`;
+}
+
+// ─── OFFICIAL SCORESHEET ───────────────────────────────────
+// State: array of set sheets
+let ssState = [];
+try { ssState = JSON.parse(localStorage.getItem('vb-nido-ss') || '[]'); } catch(e) {}
+if(!ssState.length) ssState = [newSSSet(1)];
+
+function saveSSState() { try { localStorage.setItem('vb-nido-ss', JSON.stringify(ssState)); } catch(e) {} }
+
+function newSSSet(n) {
+  return {
+    setNum: n,
+    date: new Date().toISOString().slice(0,10),
+    home: '', visitor: '', site: '',
+    startTime: '', endTime: '',
+    level: '',
+    firstServe: 'home',
+    home_players:    Array(6).fill(null).map(()=>({num:'', timeouts:[false,false], points:[]})),
+    visitor_players: Array(6).fill(null).map(()=>({num:'', timeouts:[false,false], points:[]}))
+  };
+}
+
+function clearScoresheet() {
+  if(!confirm('Clear all scoresheet data?')) return;
+  ssState = [newSSSet(1)];
+  saveSSState();
+  renderScoresheets();
+}
+
+function addScoresheetSet() {
+  ssState.push(newSSSet(ssState.length+1));
+  saveSSState();
+  renderScoresheets();
+}
+
+function toggleSSPoint(setIdx, side, playerIdx, ptIdx) {
+  const s = ssState[setIdx];
+  const arr = side === 'home' ? s.home_players : s.visitor_players;
+  if(!arr[playerIdx].points) arr[playerIdx].points = [];
+  const cur = arr[playerIdx].points[ptIdx];
+  // Cycle: empty → scored → scored·Ace → scored·Kill → empty
+  const cycle = [undefined, 'scored', 'scored·Ace', 'scored·Kill'];
+  const idx = cycle.indexOf(cur);
+  const next = cycle[(idx + 1) % cycle.length];
+  if(next === undefined) delete arr[playerIdx].points[ptIdx];
+  else arr[playerIdx].points[ptIdx] = next;
+  saveSSState();
+  renderScoresheets();
+}
+
+function toggleSSTimeout(setIdx, side, playerIdx, toIdx) {
+  const s = ssState[setIdx];
+  const arr = side==='home' ? s.home_players : s.visitor_players;
+  arr[playerIdx].timeouts[toIdx] = !arr[playerIdx].timeouts[toIdx];
+  saveSSState();
+  renderScoresheets();
+}
+
+function updateSSField(setIdx, field, val) {
+  ssState[setIdx][field] = val;
+  saveSSState();
+}
+
+function updateSSPlayer(setIdx, side, pIdx, field, val) {
+  const arr = side==='home' ? ssState[setIdx].home_players : ssState[setIdx].visitor_players;
+  arr[pIdx][field] = val;
+  saveSSState();
+}
+
+function setFirstServe(setIdx, val) {
+  ssState[setIdx].firstServe = val;
+  saveSSState();
+  renderScoresheets();
+}
+
+function renderScoresheets() {
+  const c = document.getElementById('scoresheet-sets');
+  c.innerHTML = ssState.map((s, si) => renderOneSheet(s, si)).join('');
+}
+
+function renderOneSheet(s, si) {
+  const SERVE_LABELS = ['I','II','III','IV','V','VI'];
+  const NUM_POINTS = 30;
+
+  // ── ROTATION DETECTION ──────────────────────────────────
+  // Build a flat chronological list of all scored points across both teams.
+  // Each entry: { side:'home'|'visitor', playerIdx, ptIdx (cell index in that row) }
+  // Points are stored per-player per-row. We read them in cell-index order (0,1,2…)
+  // across all rows, interleaved by cell position (the cell index IS the sequence number
+  // within that player's serve turn — but we need global sequence).
+  //
+  // Simpler model that matches the paper scoresheet:
+  // The paper has a single sequential stream of 30 points total per set.
+  // Each point belongs to whoever has it marked. We reconstruct global order
+  // by treating the cell index within a player's row as the order that player scored.
+  // We then merge home & visitor streams by total point count to get global sequence.
+  //
+  // Global point N = the Nth marked cell across ALL players of BOTH teams combined,
+  // sorted by cell index then side then playerIdx (deterministic).
+
+  // Collect all scored cells with their global order key = cell index (position on row)
+  // Home: {side, pi, ci, cellIdx}
+  const allPts = [];
+  ['home','visitor'].forEach(side => {
+    const players = side==='home' ? s.home_players : s.visitor_players;
+    players.forEach((p, pi) => {
+      (p.points||[]).forEach((val, ci) => {
+        if(val) allPts.push({side, pi, ci});
+      });
+    });
+  });
+  // Sort by cell index (ci) so we get chronological game order
+  allPts.sort((a,b) => a.ci !== b.ci ? a.ci - b.ci : (a.side==='home'?0:1) - (b.side==='home'?0:1));
+
+  // Walk through in order: track serving team, detect rotation
+  // Whoever has firstServe starts as server
+  let serving = s.firstServe || 'home';
+  // rotationKeys: Set of strings "side-pi-ci" for cells that caused a rotation
+  const rotationKeys = new Set();
+
+  allPts.forEach(pt => {
+    if(pt.side !== serving) {
+      // Receiving team scored → rotation on the serving (losing) team
+      // Mark THIS point as a rotation point
+      rotationKeys.add(pt.side + '-' + pt.pi + '-' + pt.ci);
+      serving = pt.side; // serve switches
+    }
+    // else serving team scored → no rotation, same server
+  });
+
+  // ── CELL DISPLAY ────────────────────────────────────────
+  function ptDisplay(raw, isRotation) {
+    if(!raw) return {cls:'', label:'', title:'Click to mark scored', boxed:false};
+    const stat = raw.split('·')[1];
+    let icon = '●';
+    let tip = 'Scored';
+    if(stat === 'Ace')  { icon = '🎯'; tip = 'Ace'; }
+    if(stat === 'Kill') { icon = '💥'; tip = 'Kill'; }
+    if(isRotation) tip += ' — rotation';
+    return {cls:'scored-us', label:icon, title:tip, boxed:isRotation};
+  }
+
+  // ── HOME ROWS ────────────────────────────────────────────
+  const homeRows = s.home_players.map((p, pi) => {
+    const pts = p.points || [];
+    const playerPts = pts.filter(Boolean).length;
+    const cells = Array.from({length:NUM_POINTS}, (_,i) => {
+      const isRotation = rotationKeys.has('home-'+pi+'-'+i);
+      const d = ptDisplay(pts[i], isRotation);
+      const num = d.label ? '' : '<span class="ss-pt-num">'+(i+1)+'</span>';
+      const boxStyle = d.boxed
+        ? 'outline:2px solid #1a4731;outline-offset:-2px;font-weight:900;'
+        : '';
+      return '<div class="ss-pt '+d.cls+'" onclick="toggleSSPoint('+si+',' +"'home'"+','+pi+','+i+')"'
+           + ' title="'+d.title+'" style="'+boxStyle+'">'
+           + (d.label || num) + '</div>';
+    }).join('');
+    return '<div style="display:grid;grid-template-columns:32px 44px 48px 1fr;border-bottom:1px solid #e0e0e0;min-height:32px;">'
+      + '<div style="border-right:1px solid #ddd;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;font-style:italic;">'+SERVE_LABELS[pi]+'</div>'
+      + '<div style="border-right:1px solid #ddd;display:flex;align-items:center;justify-content:center;padding:2px;">'
+      +   '<input type="text" value="'+(p.num||'')+'" maxlength="3" placeholder="—"'
+      +   ' oninput="updateSSPlayer('+si+",'home',"+pi+",'num',this.value"+')\"'
+      +   ' style="width:38px;border:none;background:transparent;font-size:12px;font-family:inherit;outline:none;text-align:center;"></div>'
+      + '<div style="border-right:1px solid #ddd;display:flex;align-items:center;justify-content:center;gap:4px;">'
+      +   '<div class="ss-to-box '+(p.timeouts[0]?'checked':'')+'" onclick="toggleSSTimeout('+si+",'home',"+pi+',0)"></div>'
+      +   '<div class="ss-to-box '+(p.timeouts[1]?'checked':'')+'" onclick="toggleSSTimeout('+si+",'home',"+pi+',1)"></div>'
+      + '</div>'
+      + '<div style="padding:0;display:flex;position:relative;">'
+      +   '<div class="ss-score-grid" style="flex:1;">'+cells+'</div>'
+      +   (playerPts>0?'<span style="position:absolute;right:2px;top:2px;font-size:9px;font-weight:700;color:#1a4731;background:#eaf3de;padding:1px 4px;border-radius:4px;">'+playerPts+'pts</span>':'')
+      + '</div></div>';
+  }).join('');
+
+  // ── VISITOR ROWS ─────────────────────────────────────────
+  const visitorRows = s.visitor_players.map((p, pi) => {
+    const pts = p.points || [];
+    const playerPts = pts.filter(Boolean).length;
+    const cells = Array.from({length:NUM_POINTS}, (_,i) => {
+      const isRotation = rotationKeys.has('visitor-'+pi+'-'+i);
+      const d = ptDisplay(pts[i], isRotation);
+      const num = d.label ? '' : '<span class="ss-pt-num">'+(i+1)+'</span>';
+      const boxStyle = d.boxed
+        ? 'outline:2px solid #a32d2d;outline-offset:-2px;font-weight:900;'
+        : '';
+      return '<div class="ss-pt '+d.cls+'" onclick="toggleSSPoint('+si+',' +"'visitor'"+','+pi+','+i+')"'
+           + ' title="'+d.title+'" style="'+boxStyle+'">'
+           + (d.label || num) + '</div>';
+    }).join('');
+    return '<div style="display:grid;grid-template-columns:1fr 48px 44px 32px;border-bottom:1px solid #e0e0e0;min-height:32px;">'
+      + '<div style="padding:0;display:flex;position:relative;">'
+      +   '<div class="ss-score-grid" style="flex:1;">'+cells+'</div>'
+      +   (playerPts>0?'<span style="position:absolute;left:2px;top:2px;font-size:9px;font-weight:700;color:#a32d2d;background:#fff0f0;padding:1px 4px;border-radius:4px;">'+playerPts+'pts</span>':'')
+      + '</div>'
+      + '<div style="border-right:1px solid #ddd;border-left:1px solid #ddd;display:flex;align-items:center;justify-content:center;gap:4px;">'
+      +   '<div class="ss-to-box '+(p.timeouts[0]?'checked':'')+'" onclick="toggleSSTimeout('+si+",'visitor',"+pi+',0)"></div>'
+      +   '<div class="ss-to-box '+(p.timeouts[1]?'checked':'')+'" onclick="toggleSSTimeout('+si+",'visitor',"+pi+',1)"></div>'
+      + '</div>'
+      + '<div style="border-right:1px solid #ddd;display:flex;align-items:center;justify-content:center;padding:2px;">'
+      +   '<input type="text" value="'+(p.num||'')+'" maxlength="3" placeholder="—"'
+      +   ' oninput="updateSSPlayer('+si+",'visitor',"+pi+",'num',this.value"+')\"'
+      +   ' style="width:38px;border:none;background:transparent;font-size:12px;font-family:inherit;outline:none;text-align:center;"></div>'
+      + '<div style="display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;font-style:italic;">'+SERVE_LABELS[pi]+'</div>'
+      + '</div>';
+  }).join('');
+
+  // Final scores
+  const homeScore    = s.home_players.reduce((t,p)=> t + (p.points||[]).filter(Boolean).length, 0);
+  const visitorScore = s.visitor_players.reduce((t,p)=> t + (p.points||[]).filter(Boolean).length, 0);
+
+  return `
+  <div style="margin-bottom:24px; overflow-x:auto;">
+  <div class="ss-wrap">
+    <div class="ss-title">Volleyball Scoresheet</div>
+
+    <!-- Meta row 1: Date / Home / Visitors / Site -->
+    <div style="display:grid;grid-template-columns:160px 1fr 160px 1fr 140px;border-bottom:1px solid #bbb;">
+      <div class="ss-meta-cell"><span class="ss-meta-label">Date</span><input class="ss-meta-input" type="date" value="${s.date||''}" oninput="updateSSField(${si},'date',this.value)"></div>
+      <div class="ss-meta-cell"><span class="ss-meta-label">Home</span><input class="ss-meta-input" type="text" value="${s.home||''}" placeholder="Home team" oninput="updateSSField(${si},'home',this.value)"></div>
+      <div class="ss-meta-cell"><span class="ss-meta-label">Visitors</span><input class="ss-meta-input" type="text" value="${s.visitor||''}" placeholder="Visiting team" oninput="updateSSField(${si},'visitor',this.value)"></div>
+      <div class="ss-meta-cell" style="border-right:none;"></div>
+      <div class="ss-meta-cell" style="border-right:none;"><span class="ss-meta-label">Site</span><input class="ss-meta-input" type="text" value="${s.site||''}" placeholder="Location" oninput="updateSSField(${si},'site',this.value)"></div>
+    </div>
+
+    <!-- Meta row 2: Set # / Level / Start-End time -->
+    <div style="display:flex;align-items:center;gap:18px;padding:5px 10px;border-bottom:2px solid #222;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;">Set #: <input type="number" value="${s.setNum}" min="1" max="9" oninput="updateSSField(${si},'setNum',+this.value)" style="width:38px;font-size:12px;font-weight:700;border:none;border-bottom:1px solid #888;background:transparent;outline:none;text-align:center;"></div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;">Level:
+        ${['V','JV','FR','8','7'].map(lv=>`<label style="display:flex;align-items:center;gap:2px;font-size:11px;cursor:pointer;"><input type="checkbox" ${(s.level||'').includes(lv)?'checked':''} onchange="toggleLevel(${si},'${lv}',this.checked)" style="width:13px;height:13px;"> ${lv}</label>`).join('')}
+      </div>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:14px;font-size:11px;font-weight:700;">
+        Start Time: <input type="time" value="${s.startTime||''}" oninput="updateSSField(${si},'startTime',this.value)" style="font-size:11px;border:none;border-bottom:1px solid #888;background:transparent;outline:none;">
+        End Time: <input type="time" value="${s.endTime||''}" oninput="updateSSField(${si},'endTime',this.value)" style="font-size:11px;border:none;border-bottom:1px solid #888;background:transparent;outline:none;">
+      </div>
+    </div>
+
+    <!-- Main 3-column grid: home | center | visitor -->
+    <div style="display:grid;grid-template-columns:1fr 56px 1fr;">
+
+      <!-- HOME SIDE -->
+      <div>
+        <!-- Team name header -->
+        <div style="display:grid;grid-template-columns:1fr auto;background:#c8c8c8;border-bottom:1.5px solid #222;border-right:1px solid #aaa;">
+          <div style="padding:6px 8px;font-weight:700;font-size:12px;">Team: <input type="text" value="${s.home||''}" placeholder="Home team name" oninput="updateSSField(${si},'home',this.value)" style="border:none;background:transparent;font-size:12px;font-weight:700;font-family:inherit;outline:none;width:140px;"></div>
+          <div style="padding:6px 8px;font-size:10px;color:#444;text-align:right;white-space:nowrap;"></div>
+        </div>
+        <!-- Column headers -->
+        <div style="display:grid;grid-template-columns:32px 44px 48px 1fr;background:#d8d8d8;border-bottom:1px solid #aaa;">
+          <div style="padding:4px 3px;font-size:9px;font-weight:700;border-right:1px solid #aaa;text-align:center;">Srv<br>Ord</div>
+          <div style="padding:4px 3px;font-size:9px;font-weight:700;border-right:1px solid #aaa;text-align:center;">Player #</div>
+          <div style="padding:4px 3px;font-size:9px;font-weight:700;border-right:1px solid #aaa;text-align:center;">Time<br>Outs</div>
+          <div style="padding:4px 3px;font-size:9px;font-weight:700;text-align:center;">Score → <span style="font-weight:400;font-size:8px;">(click: ●home → 🎯Ace → 💥Kill → ✕visitor…)</span></div>
+        </div>
+        ${homeRows}
+      </div>
+
+      <!-- CENTER COLUMN: First Serve + Numbers -->
+      <div style="border-left:2px solid #222;border-right:2px solid #222;display:flex;flex-direction:column;">
+        <!-- First serve box -->
+        <div style="background:#111;color:#fff;padding:6px 4px;text-align:center;font-size:9px;font-weight:700;line-height:1.3;border-bottom:2px solid #222;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+          First Serve<br>(Check box)
+          <div style="margin-top:5px;display:flex;flex-direction:column;gap:3px;align-items:flex-start;">
+            <label style="display:flex;align-items:center;gap:3px;font-size:9px;cursor:pointer;"><input type="checkbox" ${s.firstServe==='home'?'checked':''} onchange="setFirstServe(${si},'home')" style="width:12px;height:12px;"> Home</label>
+            <label style="display:flex;align-items:center;gap:3px;font-size:9px;cursor:pointer;"><input type="checkbox" ${s.firstServe==='visitor'?'checked':''} onchange="setFirstServe(${si},'visitor')" style="width:12px;height:12px;"> Visitor</label>
+          </div>
+        </div>
+        <!-- Scoring numbers -->
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-around;padding:4px 2px;font-size:8px;font-weight:700;color:#444;line-height:1;">
+          ${Array.from({length:30},(_,i)=>`<div style="text-align:center;width:100%;display:flex;justify-content:space-between;padding:0 3px;"><span>${i+1}</span><span>${i+1}</span></div>`).join('')}
+        </div>
+      </div>
+
+      <!-- VISITOR SIDE -->
+      <div>
+        <!-- Team name header -->
+        <div style="display:grid;grid-template-columns:auto 1fr;background:#c8c8c8;border-bottom:1.5px solid #222;border-left:1px solid #aaa;">
+          <div style="padding:6px 8px;font-size:10px;color:#444;"></div>
+          <div style="padding:6px 8px;font-weight:700;font-size:12px;">Team: <input type="text" value="${s.visitor||''}" placeholder="Visitor team name" oninput="updateSSField(${si},'visitor',this.value)" style="border:none;background:transparent;font-size:12px;font-weight:700;font-family:inherit;outline:none;width:140px;"></div>
+        </div>
+        <!-- Column headers -->
+        <div style="display:grid;grid-template-columns:1fr 48px 44px 32px;background:#d8d8d8;border-bottom:1px solid #aaa;">
+          <div style="padding:4px 3px;font-size:9px;font-weight:700;border-right:1px solid #aaa;text-align:center;">Score ←</div>
+          <div style="padding:4px 3px;font-size:9px;font-weight:700;border-right:1px solid #aaa;text-align:center;">Time<br>Outs</div>
+          <div style="padding:4px 3px;font-size:9px;font-weight:700;border-right:1px solid #aaa;text-align:center;">Player #</div>
+          <div style="padding:4px 3px;font-size:9px;font-weight:700;text-align:center;">Srv<br>Ord</div>
+        </div>
+        ${visitorRows}
+      </div>
+
+    </div><!-- end 3-col grid -->
+
+    <!-- Final score bar -->
+    <div style="display:grid;grid-template-columns:1fr 56px 1fr;border-top:2px solid #222;background:#ececec;">
+      <div style="padding:6px 10px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:12px;">
+        Final Score: <input type="number" value="${homeScore}" readonly style="width:44px;border:none;border-bottom:2px solid #222;font-size:18px;font-weight:800;text-align:center;background:transparent;font-family:inherit;outline:none;">
+      </div>
+      <div style="border-left:2px solid #222;border-right:2px solid #222;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;">VS</div>
+      <div style="padding:6px 10px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:12px;">
+        Final Score: <input type="number" value="${visitorScore}" readonly style="width:44px;border:none;border-bottom:2px solid #222;font-size:18px;font-weight:800;text-align:center;background:transparent;font-family:inherit;outline:none;">
+      </div>
+    </div>
+
+  </div><!-- end ss-wrap -->
+  </div>`;
+}
+
+function toggleLevel(si, lv, checked) {
+  let levels = (ssState[si].level || '').split(',').filter(Boolean);
+  if(checked) { if(!levels.includes(lv)) levels.push(lv); }
+  else { levels = levels.filter(l=>l!==lv); }
+  ssState[si].level = levels.join(',');
+  saveSSState();
+}
+
+// ─── SCORESHEET SAVE & ANALYZE ─────────────────────────────
+function saveScoresheetAsGame() {
+  const first = ssState[0];
+  const homeTeam  = first.home    || 'Home Team';
+  const visitTeam = first.visitor || 'Visitor Team';
+  const date      = first.date    || new Date().toISOString().slice(0,10);
+
+  if(!first.home && !first.visitor) {
+    alert('Please fill in the team names on the scoresheet first.');
+    return;
+  }
+
+  // Build per-set scores from per-player points
+  const sets = ssState.map(s => ({
+    us:   s.home_players.reduce((t,p)=> t + (p.points||[]).filter(Boolean).length, 0),
+    them: s.visitor_players.reduce((t,p)=> t + (p.points||[]).filter(Boolean).length, 0)
+  })).filter(s => s.us > 0 || s.them > 0);
+
+  if(!sets.length) { alert('No points recorded yet!'); return; }
+
+  const uw = sets.filter(s=>s.us>s.them).length;
+  const tw = sets.filter(s=>s.them>s.us).length;
+
+  // Tally aces & kills across all sets for both teams
+  const allHomePts = ssState.flatMap(s => s.home_players.flatMap(p => (p.points||[]).filter(Boolean)));
+  const allVisPts  = ssState.flatMap(s => s.visitor_players.flatMap(p => (p.points||[]).filter(Boolean)));
+
+  const homeAces  = allHomePts.filter(p=>p==='scored·Ace').length;
+  const homeKills = allHomePts.filter(p=>p==='scored·Kill').length;
+  const homePts   = allHomePts.length;
+  const visAces   = allVisPts.filter(p=>p==='scored·Ace').length;
+  const visKills  = allVisPts.filter(p=>p==='scored·Kill').length;
+  const visPts    = allVisPts.length;
+
+  // Save to game history (home = "us" perspective)
+  games.unshift({
+    id: Date.now(), date,
+    us: homeTeam, them: visitTeam,
+    sets, usWins:uw, themWins:tw, won:uw>tw,
+    teamStats:{
+      aces: homeAces, kills: homeKills,
+      serveErrors:0, attackErrors:0, digs:0, blocks:0, assists:0, receiveErrors:0,
+      notes:'Saved from Official Scoresheet'
+    },
+    players: [],
+    fromScoresheet: true,
+    ssSnapshot: {homeAces, homeKills, homePts, visAces, visKills, visPts}
+  });
+  save();
+
+  // Show inline analysis
+  renderSSAnalysis({
+    homeTeam, visitTeam, sets, uw, tw, date,
+    homeAces, homeKills, homePts,
+    visAces,  visKills,  visPts
+  });
+}
+
+function renderSSAnalysis(d) {
+  const el = document.getElementById('ss-analysis');
+  el.style.display = 'block';
+  el.scrollIntoView({behavior:'smooth', block:'start'});
+
+  const homeAcePct = d.homePts ? Math.round((d.homeAces  / d.homePts)*100) : 0;
+  const visAcePct  = d.visPts  ? Math.round((d.visAces   / d.visPts)*100)  : 0;
+
+  function statBar(val, max, color) {
+    const pct = max ? Math.round((val/max)*100) : 0;
+    return '<div style="height:8px;border-radius:4px;background:#eee;overflow:hidden;margin-top:4px;">'
+      + '<div style="height:100%;width:'+pct+'%;background:'+color+';border-radius:4px;"></div></div>';
+  }
+
+  function statCard(label, home, vis, color) {
+    return '<div style="background:#f9f9f9;border-radius:8px;padding:10px 12px;">'
+      + '<div style="font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:6px;">'+label+'</div>'
+      + '<div style="display:flex;justify-content:space-between;align-items:center;">'
+      + '<span style="font-size:14px;font-weight:700;color:#1a4731;">'+d.homeTeam.split(' ')[0]+': <strong>'+home+'</strong></span>'
+      + '<span style="font-size:14px;font-weight:700;color:#a32d2d;">'+d.visitTeam.split(' ')[0]+': <strong>'+vis+'</strong></span>'
+      + '</div>'
+      + statBar(home, home+vis, color)
+      + '</div>';
+  }
+
+  const setsLine = d.sets.map(function(s){ return s.us+'–'+s.them; }).join(' · ');
+
+  el.innerHTML =
+    '<div class="card" style="border:2px solid #1a4731;">'
+    + '<div class="card-title" style="color:#1a4731;font-size:14px;">📊 Game Analysis — Saved to History</div>'
+    // Result block
+    + '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px;padding:12px;background:#f5f6f8;border-radius:10px;">'
+    +   '<div style="text-align:center;">'
+    +     '<div style="font-size:13px;font-weight:700;color:#1a4731;">'+d.homeTeam+'</div>'
+    +     '<div style="font-size:40px;font-weight:800;color:#1a4731;line-height:1;">'+d.uw+'</div>'
+    +     '<div style="font-size:11px;color:#888;">sets won</div>'
+    +   '</div>'
+    +   '<div style="font-size:18px;color:#aaa;font-weight:700;">VS</div>'
+    +   '<div style="text-align:center;">'
+    +     '<div style="font-size:13px;font-weight:700;color:#a32d2d;">'+d.visitTeam+'</div>'
+    +     '<div style="font-size:40px;font-weight:800;color:#a32d2d;line-height:1;">'+d.tw+'</div>'
+    +     '<div style="font-size:11px;color:#888;">sets won</div>'
+    +   '</div>'
+    +   '<div style="font-size:13px;font-weight:600;margin-left:auto;">Sets: '+setsLine+'</div>'
+    + '</div>'
+    // Stat grid
+    + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">'
+    +   statCard('Total Points', d.homePts, d.visPts, '#1a4731')
+    +   statCard('🎯 Aces', d.homeAces, d.visAces, '#185fa5')
+    +   statCard('💥 Kills', d.homeKills, d.visKills, '#a32d2d')
+    +   '<div style="background:#f9f9f9;border-radius:8px;padding:10px 12px;">'
+    +     '<div style="font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:6px;">Ace % of Points</div>'
+    +     '<div style="display:flex;justify-content:space-between;">'
+    +       '<span style="font-size:13px;color:#1a4731;">'+d.homeTeam.split(' ')[0]+': <strong>'+homeAcePct+'%</strong></span>'
+    +       '<span style="font-size:13px;color:#a32d2d;">'+d.visitTeam.split(' ')[0]+': <strong>'+visAcePct+'%</strong></span>'
+    +     '</div>'
+    +     statBar(homeAcePct, 100, '#185fa5')
+    +   '</div>'
+    + '</div>'
+    + '<div class="note-box" style="margin-top:14px;">✅ Saved to <strong>Team Stats</strong> and <strong>Report</strong>. Head to those tabs to see the season totals.</div>'
+    + '</div>';
+}
+
+// ─── INIT ──────────────────────────────────────────────────
+renderSets();
+renderPlayerRows();
+renderLineupInputs();
+renderTrackerUI();
+renderScoresheets();
+</script>
+</body>
+</html>
